@@ -1,148 +1,187 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import cloudflareLogo from './assets/cloudflare.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useEffect, useRef, useState } from "react";
+import { deck } from "./data/deck";
+import { buildRound } from "./game";
+import type { Question } from "./game";
+import type { Card } from "./types";
 
-function App() {
-  const [count, setCount] = useState(0)
-  const [name, setName] = useState('unknown')
+const ROUND_SIZE = 10;
+type Phase = "start" | "playing" | "done";
+
+export default function App() {
+  const [phase, setPhase] = useState<Phase>("start");
+  const [round, setRound] = useState<Question[]>([]);
+  const [index, setIndex] = useState(0);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [showHint, setShowHint] = useState(false);
+  const [score, setScore] = useState(0);
+  const [missed, setMissed] = useState<Card[]>([]);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  const question = round[index];
+  const answered = selected !== null;
+  const isLast = index === round.length - 1;
+
+  // Move focus to the new heading whenever the screen or question changes
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, [phase, index]);
+
+  function startRound() {
+    setRound(buildRound(deck, ROUND_SIZE));
+    setIndex(0);
+    setSelected(null);
+    setShowHint(false);
+    setScore(0);
+    setMissed([]);
+    setPhase("playing");
+  }
+
+  function choose(option: string) {
+    if (answered) return;
+    setSelected(option);
+    if (option === question.card.full) {
+      setScore((s) => s + 1);
+    } else {
+      setMissed((m) => [...m, question.card]);
+    }
+  }
+
+  function next() {
+    if (isLast) {
+      setPhase("done");
+    } else {
+      setIndex((i) => i + 1);
+      setSelected(null);
+      setShowHint(false);
+    }
+  }
+
+  if (phase === "start") {
+    return (
+      <main>
+        <h1 ref={headingRef} tabIndex={-1}>
+          Acronym Gym
+        </h1>
+        <p>
+          Train your memory for tech abbreviations. Each round has{" "}
+          {Math.min(ROUND_SIZE, deck.length)} questions. Pick what each
+          abbreviation stands for.
+        </p>
+        <button type="button" className="btn" onClick={startRound}>
+          Start a round
+        </button>
+      </main>
+    );
+  }
+
+  if (phase === "done") {
+    return (
+      <main>
+        <h1 ref={headingRef} tabIndex={-1}>
+          Round complete
+        </h1>
+        <p className="score">
+          You got {score} out of {round.length}.
+        </p>
+        {missed.length > 0 && (
+          <section>
+            <h2>Worth another look</h2>
+            <ul className="missed">
+              {missed.map((card) => (
+                <li key={card.id}>
+                  <strong>{card.abbr}</strong>: {card.full}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <button type="button" className="btn" onClick={startRound}>
+          Play again
+        </button>
+      </main>
+    );
+  }
+
+  const correct = selected === question.card.full;
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started with Cloudflare</h1>
-          <p>
-            Edit <code>src/App.tsx</code> or <code>worker/index.ts</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <ul style={{ display: 'flex', gap: '1rem', listStyle: 'none', padding: 0 }}>
-          <li>
-            <button
-              className="counter"
-              onClick={() => setCount((count) => count + 1)}
-            >
-              Count is {count}
-            </button>
-          </li>
-          <li>
-          <button
-            className="counter"
-            onClick={() => {
-              fetch('/api/')
-                .then((res) => res.json())
-                .then((data) => setName(data.name))
-            }}
-            aria-label='get name'
-          >
-            Name from API is: {name}
-          </button>
-          </li>
-        </ul>
+    <main>
+      <p className="meta">
+        Question {index + 1} of {round.length} · Score {score}
+      </p>
+      <h1 ref={headingRef} tabIndex={-1} className="question">
+        What does <span className="abbr">{question.card.abbr}</span> stand for?
+      </h1>
 
+      <p>
+        <button
+          type="button"
+          className="btn secondary"
+          onClick={() => setShowHint((h) => !h)}
+          aria-expanded={showHint}
+        >
+          {showHint ? "Hide hint" : "Show hint"}
+        </button>
+      </p>
+      {showHint && <p className="hint">{question.card.hint}</p>}
 
-      </section>
+      <ul className="options">
+        {question.options.map((option) => {
+          const isCorrect = option === question.card.full;
+          const isChosen = option === selected;
+          let state = "";
+          if (answered && isCorrect) state = "correct";
+          else if (answered && isChosen) state = "wrong";
+          return (
+            <li key={option}>
+              <button
+                type="button"
+                className={`option ${state}`}
+                aria-disabled={answered}
+                onClick={() => choose(option)}
+              >
+                {answered && isCorrect && <span aria-hidden="true">✓ </span>}
+                {answered && isChosen && !isCorrect && (
+                  <span aria-hidden="true">✗ </span>
+                )}
+                {option}
+                {answered && isCorrect && (
+                  <span className="sr-only"> (correct answer)</span>
+                )}
+                {answered && isChosen && !isCorrect && (
+                  <span className="sr-only"> (your answer, incorrect)</span>
+                )}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
 
-      <div className="ticks"></div>
+      <div role="status" className="feedback">
+        {answered && (
+          <>
+            <p>
+              <strong>
+                {correct
+                  ? "Correct."
+                  : `Not quite. It stands for ${question.card.full}.`}
+              </strong>
+            </p>
+            <p>{question.card.explanation}</p>
+            <p>
+              <a href={question.card.source.url} target="_blank" rel="noreferrer">
+                Source: {question.card.source.name}
+              </a>
+            </p>
+          </>
+        )}
+      </div>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-            <li>
-              <a href="https://workers.cloudflare.com/" target="_blank">
-                <img className="button-icon" src={cloudflareLogo} alt="" />
-                Workers Docs
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      {answered && (
+        <button type="button" className="btn" onClick={next}>
+          {isLast ? "See results" : "Next question"}
+        </button>
+      )}
+    </main>
+  );
 }
-
-export default App
