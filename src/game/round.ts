@@ -1,4 +1,4 @@
-import type { Card } from "./types";
+import type { Card } from "../types/card";
 
 export type Question = { card: Card; options: string[] };
 
@@ -19,7 +19,7 @@ export function buildQuestion(card: Card, deck: Card[]): Question {
   return { card, options: shuffle([card.full, ...distractors]) };
 }
 
-export function buildRound(deck: Card[], size = 10): Question[] {
+export function buildRound(deck: Card[], size: number): Question[] {
   return shuffle(deck)
     .slice(0, size)
     .map((card) => buildQuestion(card, deck));

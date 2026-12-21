@@ -1,0 +1,75 @@
+.abbr {
+  color: var(--primary);
+}
+
+.meta,
+.hint {
+  color: var(--muted);
+}
+
+.score {
+  font-size: 1.25rem;
+}
+
+.btn {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.7rem 1.2rem;
+  border: 2px solid var(--primary);
+  border-radius: 10px;
+  background: var(--primary);
+  color: var(--on-primary);
+  cursor: pointer;
+}
+
+.btn.secondary {
+  background: transparent;
+  color: var(--primary);
+}
+
+.options {
+  list-style: none;
+  margin: 1rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.option {
+  width: 100%;
+  text-align: left;
+  padding: 0.9rem 1rem;
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.option:not([aria-disabled="true"]):hover {
+  border-color: var(--primary);
+}
+
+.option[aria-disabled="true"] {
+  cursor: default;
+}
+
+.option.correct {
+  background: var(--correct-bg);
+  border-color: var(--correct-border);
+}
+
+.option.wrong {
+  background: var(--wrong-bg);
+  border-color: var(--wrong-border);
+}
+
+.feedback {
+  min-height: 7rem;
+  margin-bottom: 1rem;
+}
+
+.missed {
+  padding-left: 1.2rem;
+}
