@@ -10,7 +10,8 @@ type Props = {
   total: number;
   score: number;
   isLast: boolean;
-  onAnswer: (correct: boolean) => void;
+  selected: string | null;
+  onChoose: (option: string) => void;
   onNext: () => void;
 };
 
@@ -20,22 +21,16 @@ export function QuestionScreen({
   total,
   score,
   isLast,
-  onAnswer,
+  selected,
+  onChoose,
   onNext,
 }: Props) {
-  const [selected, setSelected] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(false);
   const headingRef = useFocusHeading();
   const { card, options } = question;
   const answered = selected !== null;
 
-  function choose(option: string) {
-    if (answered) return;
-    setSelected(option);
-    onAnswer(option === card.full);
-  }
-
-    return (
+  return (
     <main>
       <p className="meta">
         Question {index + 1} of {total} · Score {score}
@@ -62,7 +57,7 @@ export function QuestionScreen({
         options={options}
         correctAnswer={card.full}
         selected={selected}
-        onChoose={choose}
+        onChoose={onChoose}
       />
 
       <AnswerFeedback card={card} selected={selected} />

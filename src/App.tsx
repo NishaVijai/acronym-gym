@@ -6,8 +6,16 @@ import { useGame } from "./game/useGame";
 export default function App() {
   const game = useGame();
 
+  if (game.phase === "loading") return null;
+
   if (game.phase === "start") {
-    return <StartScreen onStart={game.startRound} />;
+    return (
+      <StartScreen
+        resumeInfo={game.resumeInfo}
+        onStart={game.startRound}
+        onResume={game.resumeRound}
+      />
+    );
   }
 
   if (game.phase === "done") {
@@ -16,7 +24,10 @@ export default function App() {
         score={game.score}
         total={game.total}
         missed={game.missed}
+        bestPercent={game.best?.percent ?? null}
+        isNewBest={game.best?.isNewBest ?? false}
         onPlayAgain={game.startRound}
+        onBackToStart={game.goToStart}
       />
     );
   }
@@ -31,7 +42,8 @@ export default function App() {
       total={game.total}
       score={game.score}
       isLast={game.isLast}
-      onAnswer={game.recordAnswer}
+      selected={game.selected}
+      onChoose={game.choose}
       onNext={game.next}
     />
   );

@@ -1,15 +1,9 @@
 import type { Card } from "../types/card";
+import type { CardProgress } from "../types/progress";
+import { weightFor } from "./leitner";
+import { pickWeighted, shuffle } from "./random";
 
 export type Question = { card: Card; options: string[] };
-
-export function shuffle<T>(items: T[]): T[] {
-  const copy = [...items];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
 
 export function buildQuestion(card: Card, deck: Card[]): Question {
   const others = deck.filter((c) => c.id !== card.id);
@@ -19,8 +13,11 @@ export function buildQuestion(card: Card, deck: Card[]): Question {
   return { card, options: shuffle([card.full, ...distractors]) };
 }
 
-export function buildRound(deck: Card[], size: number): Question[] {
-  return shuffle(deck)
-    .slice(0, size)
-    .map((card) => buildQuestion(card, deck));
+export function buildRound(
+  deck: Card[],
+  size: number,
+  progress: Map<string, CardProgress>,
+): Question[] {
+  const picked = pickWeighted(deck, (card) => weightFor(progress.get(card.id)), size);
+  return picked.map((card) => buildQuestion(card, deck));
 }
