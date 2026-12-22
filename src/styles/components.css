@@ -7,6 +7,14 @@
   color: var(--muted);
 }
 
+.hint-area {
+  min-height: 4.5rem;
+}
+
+.hint {
+  margin: 0;
+}
+
 .score {
   font-size: 1.25rem;
 }

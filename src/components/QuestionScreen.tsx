@@ -35,7 +35,7 @@ export function QuestionScreen({
     onAnswer(option === card.full);
   }
 
-  return (
+    return (
     <main>
       <p className="meta">
         Question {index + 1} of {total} · Score {score}
@@ -54,7 +54,9 @@ export function QuestionScreen({
           {showHint ? "Hide hint" : "Show hint"}
         </button>
       </p>
-      {showHint && <p className="hint">{card.hint}</p>}
+      <div className="hint-area" aria-live="polite">
+        {showHint && <p className="hint">{card.hint}</p>}
+      </div>
 
       <AnswerOptions
         options={options}
