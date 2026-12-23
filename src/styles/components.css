@@ -123,3 +123,25 @@
   flex-wrap: wrap;
   gap: 0.75rem;
 }
+
+.how-it-works {
+  margin-top: 1.5rem;
+  padding: 0.75rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.how-it-works summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.how-it-works p,
+.how-it-works ul {
+  margin: 0.75rem 0 0;
+}
+
+.how-it-works ul {
+  padding-left: 1.2rem;
+}

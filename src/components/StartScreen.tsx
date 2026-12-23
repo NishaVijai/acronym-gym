@@ -2,6 +2,7 @@ import { ROUND_SIZE } from "../game/constants";
 import { useFocusHeading } from "../hooks/useFocusHeading";
 import { useStats } from "../hooks/useStats";
 import { resetProgress } from "../storage/progress";
+import { HowItWorks } from "./HowItWorks";
 
 type Props = {
   resumeInfo: { index: number; total: number } | null;
@@ -83,6 +84,8 @@ export function StartScreen({ resumeInfo, onStart, onResume }: Props) {
           </>
         )}
       </section>
+
+      <HowItWorks />
     </main>
   );
 }
